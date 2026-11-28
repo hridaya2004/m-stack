@@ -8,7 +8,7 @@ x-hardened: &hardened
 services:
   holyarrs:
     <<: *hardened
-    image: holyarrs/holyarrs:latest
+    image: holyarrs/holyarrs:latest@sha256:e6812da29eede1c95dd8d7ccfbdf6f98f8d9e1f69bf7c9f6285b0be1c1840d71
     container_name: holyarrs
     networks: [media_network]
     environment:
