@@ -1,0 +1,24 @@
+# Run via ../script.sh, or by hand: docker compose --env-file ../.env up -d
+x-hardened: &hardened
+  restart: unless-stopped
+  user: "${PUID}:${PGID}"
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  holyarrs:
+    <<: *hardened
+    image: holyarrs/holyarrs:latest
+    container_name: holyarrs
+    networks: [media_network]
+    environment:
+      TZ: ${TZ}
+    # Same /media layout the old *arr containers used, so imported library paths stay valid.
+    volumes:
+      - ./data:/config:z
+      - ../media:/media:z
+    ports: ["6262:6262"]
+
+networks:
+  media_network:
+    external: true

@@ -1,0 +1,29 @@
+# Run via ../script.sh, or by hand: docker compose --env-file ../.env up -d
+x-hardened: &hardened
+  restart: unless-stopped
+  user: "${PUID}:${PGID}"
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  downloader:
+    <<: *hardened
+    image: qbittorrentofficial/qbittorrent-nox:latest@sha256:e1f616788e97894585e831da5a104aa09c6d91526fd00d5d931fff047dc3d8bf
+    container_name: downloader
+    networks: [media_network]
+    environment:
+      TZ: ${TZ}
+      QBT_LEGAL_NOTICE: confirm
+      QBT_WEBUI_PORT: 8080
+    ports: ["6881:6881/tcp", "6881:6881/udp", "8080:8080/tcp"]
+    read_only: true
+    stop_grace_period: 30m
+    tmpfs: [/tmp]
+    tty: true
+    volumes:
+      - ./data:/config:z
+      - ../media/downloads:/media/downloads:z
+
+networks:
+  media_network:
+    external: true

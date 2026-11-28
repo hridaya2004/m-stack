@@ -1,0 +1,26 @@
+# Run via ../script.sh, or by hand: docker compose --env-file ../.env up -d
+x-hardened: &hardened
+  restart: unless-stopped
+  user: "${PUID}:${PGID}"
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  jellyfin:
+    <<: *hardened
+    image: jellyfin/jellyfin:latest@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771
+    container_name: jellyfin
+    networks: [media_network]
+    group_add: ["${RENDER_GID}"]
+    devices: ["/dev/dri/renderD128:/dev/dri/renderD128"]
+    volumes:
+      - ./data/config:/config:z
+      - ./data/cache:/cache:z
+      - ../media/movies:/media/movies:ro,z
+      - ../media/tv:/media/tv:ro,z
+      - ../media/anime:/media/anime:ro,z
+    ports: ["8096:8096"]
+
+networks:
+  media_network:
+    external: true
